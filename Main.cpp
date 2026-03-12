@@ -30,7 +30,7 @@ int main() {
     vector<UAV> uavs;
     uavs.reserve(params.n_uav);
     for (int i = 0; i < params.n_uav; i++) {
-        uavs.emplace_back(i, params.x0, params.y0, params.az, params.v0, params.r0);
+        uavs.emplace_back(i, params.x0, params.y0, params.az, params.v0, params.r0, false);
     }
 
     double t = 0.0;
@@ -43,8 +43,19 @@ int main() {
             for (const auto& c : it->second) {
                 if (c.uav_num >= 0 && c.uav_num < static_cast<int>(uavs.size())) {
                     uavs[c.uav_num].setTarget(c.x, c.y);
+                    if(c.dir == "c"){
+                        uavs[c.uav_num].setOrbitDirection(true);
+                    }else{
+                        uavs[c.uav_num].setOrbitDirection(false);
+                    }
+                    if(c.through == "t"){
+                        uavs[c.uav_num].setThrough(true);
+                    }else{
+                        uavs[c.uav_num].setThrough(false);
+                    }
                     cout << "Command: Set UAV " << c.uav_num
-                              << " target to (" << c.x << ", " << c.y << ")" << endl;
+                              << " target to (" << c.x << ", " << c.y << ") with direction " << c.dir << 
+                              " and through " << c.through << endl;
                 } else {
                     cerr << "Error: Invalid UAV number " << c.uav_num << " in command" << endl;
                 }

@@ -5,7 +5,7 @@
 
 using namespace std;
 
-UAV::UAV(int id, double x0, double y0, double az0, double v0, double r0)
+UAV::UAV(int id, double x0, double y0, double az0, double v0, double r0, bool clockwise, bool through)
     : id(id),
       x(x0),
       y(y0),
@@ -15,12 +15,18 @@ UAV::UAV(int id, double x0, double y0, double az0, double v0, double r0)
       x_target(x0),
       y_target(y0),
       reachedTarget(false),
-      logger(id)
+      logger(id),
+      clockwise(clockwise),
+      through(through)
 {
 }
 
 int UAV::getId() const {
     return id;
+}
+
+void UAV::setOrbitDirection(bool clockwise) {
+    this->clockwise = clockwise;
 }
 
 void UAV::setTarget(double x_target, double y_target) {
@@ -30,6 +36,15 @@ void UAV::setTarget(double x_target, double y_target) {
 }
 
 void UAV::update(double t, double dt) {
+    
+    if(!through)
+        updateAroundTarget(t, dt);
+    else
+        updateThroughTarget(t, dt);
+    logger.log(t, x, y, az);
+}
+
+void UAV::updateAroundTarget(double t, double dt) {
     double dx = x_target - x;
     double dy = y_target - y;
     double distance = sqrt(dx * dx + dy * dy);
@@ -64,7 +79,7 @@ void UAV::update(double t, double dt) {
         double L2 = rx * vy2 - ry * vx2;
 
         // We want CLOCKWISE => L < 0
-        if (L1 < 0)
+        if (L1 < 0 && this->clockwise || L2 < 0 && !this->clockwise)
             target_az = az1;
         else
             target_az = az2;
@@ -100,6 +115,48 @@ void UAV::update(double t, double dt) {
 
     x += v * cos(az) * dt;
     y += v * sin(az) * dt;
+}
 
-    logger.log(t, x, y, az);
+void UAV::updateThroughTarget(double t, double dt) { // after reaching target orbit in direction
+    double dx = x_target - x;
+    double dy = y_target - y;
+    double distance = sqrt(dx * dx + dy * dy);
+
+    if (!reachedTarget) {
+        // Move directly toward target
+        double target_az = atan2(dy, dx);
+
+        // Normalize angle error
+        double angle_error = target_az - az;
+        while (angle_error > PI)  angle_error -= 2.0 * PI;
+        while (angle_error < -PI) angle_error += 2.0 * PI;
+
+        // Limit turn rate
+        double max_turn = (v / r) * dt;
+        if (angle_error > max_turn)  angle_error = max_turn;
+        if (angle_error < -max_turn) angle_error = -max_turn;
+
+        az += angle_error;
+
+        if (distance < ARRIVAL_DISTANCE) {
+            reachedTarget = true;
+            cout << "UAV " << id << " reached target at time " << t << endl;
+        }
+    } else {
+        if (clockwise) {
+            az -= (v / r) * dt; // turn right
+        } else {
+            az += (v / r) * dt; // turn left
+        }
+    }
+
+    x += v * cos(az) * dt;
+    y += v * sin(az) * dt;
+}
+
+void UAV::setThrough(bool through) {
+    this->through = through;
+}
+void UAV::setVelocity(double v) {
+    this->v = v;
 }

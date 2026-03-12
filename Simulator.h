@@ -23,6 +23,8 @@ struct SimCommand {
     int uav_num;
     double x;
     double y;
+    std::string dir;
+    std::string through;
 };
 
 // Function declarations

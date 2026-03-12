@@ -24,7 +24,7 @@ def import_uav(file_path):
 
 def import_cmds(file_path):
     df = pd.read_csv(file_path, sep=r'\s+', header=None)
-    df.columns = ['t', 'uav_id', 'x', 'y']
+    df.columns = ['t', 'uav_id', 'x', 'y', 'dir', 'through']
     if ONE_UAV:
         df = df[df['uav_id'] == UAV_FOCUS]
         df = df.drop(columns=['uav_id'])

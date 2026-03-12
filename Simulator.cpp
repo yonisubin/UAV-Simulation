@@ -81,7 +81,7 @@ void read_sim_commands(const string& filename, vector<SimCommand>& cmd)
 
         stringstream ss(line);
         SimCommand c;
-        ss >> c.time >> c.uav_num >> c.x >> c.y;
+        ss >> c.time >> c.uav_num >> c.x >> c.y >> c.dir >> c.through;
         cmd.push_back(c);
     }
 
