@@ -1,0 +1,4 @@
+# render_scene.py output
+uav_scene*.mp4
+uav_still*.png
+__pycache__/
